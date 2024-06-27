@@ -2,6 +2,23 @@ This fork of LLVM/Clang allows you to define static analysis rules in `.clang-ru
 
 This version of Clang also understands the Unreal Engine `UCLASS` etc. specifiers so you can match against them. See the previous [clang-tidy for Unreal Engine documentation](https://docs.redpoint.games/clang-tidy-for-unreal-engine/docs/extended_ast_matchers), which covers the available matchers (the additional matchers were ported from that product to this open source fork).
 
+## Download and Install
+
+You can download the latest version of [LLVM/Clang for Unreal Engine from GitHub Actions](https://github.com/RedpointGames/llvm-project/actions/workflows/redpoint.yml?query=is%3Asuccess). The latest successfully built version is shown at the top of that page; click through to it and you can download the version of your platform from the "Artifacts" section.
+
+The MSI artifact provides a ZIP file with an `.msi` installer. This will install LLVM/Clang in the correct location for UnrealBuildTool to find it.
+
+To use Clang instead of MSVC in the Unreal build system, open `%appdata%\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml` (create it if it does not exist), and set the `WindowsPlatform/Compiler` setting like so:
+
+```xml
+<?xml version="1.0" encoding="utf-8"?>
+<Configuration xmlns="https://www.unrealengine.com/BuildConfiguration">
+  <WindowsPlatform>
+    <Compiler>Clang</Compiler>
+  </WindowsPlatform>
+</Configuration>
+```
+
 ## Getting Started
 
 After installing this fork of Clang, in any directory that you want to have static analysis rules run, create a `.clang-rules` file. The rules and rulesets you define in this file will apply to all header and source files within and under the directory that the `.clang-rules` file is in.
