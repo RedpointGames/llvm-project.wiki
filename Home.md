@@ -1,0 +1,60 @@
+This fork of LLVM/Clang allows you to define static analysis rules in `.clang-rules` files and have them automatically run during compilation. You do not need to update any other tooling, and it can be used as a drop-in replacement for normal Clang in Unreal Engine builds.
+
+This version of Clang also understands the Unreal Engine `UCLASS` etc. specifiers so you can match against them. See the previous [clang-tidy for Unreal Engine documentation](https://docs.redpoint.games/clang-tidy-for-unreal-engine/docs/extended_ast_matchers), which covers the available matchers (the additional matchers were ported from that product to this open source fork).
+
+## Getting Started
+
+After installing this fork of Clang, in any directory that you want to have static analysis rules run, create a `.clang-rules` file. The rules and rulesets you define in this file will apply to all header and source files within and under the directory that the `.clang-rules` file is in.
+
+When you're creating a `.clang-rules` file, you'll need to pick a namespace. This should be something unique to your organisation. If you need to reference rules across namespaces in rulesets, use the form `namespace/rule`.
+
+An example `.clang-rules` file that we use internally for EOS Online Subsystem looks as follows:
+
+```yaml
+Namespace: redpoint.games
+Rules:
+  # Disallow 'using namespace' outside of functions.
+- Name: using-namespace-in-namespace
+  Matcher: |
+    namespaceDecl(has(usingDirectiveDecl().bind("using_decl")))
+  ErrorMessage: |
+    'using namespace' outside of functions pollutes unqualified symbol name resolution
+  Callsite: using_decl
+  # Detects if a field in a class or struct is not initialized in the 
+  # constructor's initialization list when at least one member is initialized
+  # via the initializer list.
+- Name: field-not-initialized
+  Matcher: |
+    cxxConstructorDecl(
+      unless(isImplicit()),
+      unless(isDelegatingConstructor()),
+      unless(isDeleted()),
+      unless(isDefaulted()),
+      hasBody(stmt()),
+      unless(ofClass(cxxRecordDecl(isUClass()))),
+      unless(ofClass(cxxRecordDecl(isUInterface()))),
+      ofClass(cxxRecordDecl(forEach(fieldDecl().bind("declared_field")))),
+      forNone(cxxCtorInitializer(forField(fieldDecl(equalsBoundNode("declared_field")).bind("referenced_field"))))
+    ).bind("bad_constructor")
+  ErrorMessage: |
+    one or more fields will be uninitialized when class or struct is constructed; please add the field to the initializer list.
+  Callsite: bad_constructor
+  Hints:
+    declared_field: this field must be initialized
+  # Detects when a type must be exported. This is not enabled globally, but rather is enabled
+  # via additional .clang-rules files inside 'Public' folders.
+- Name: type-must-be-exported
+  Matcher: |
+    cxxRecordDecl(isMissingDllImportOrExport()).bind('decl')
+  ErrorMessage: |
+    expected '..._API' to mark this type as exported
+  Callsite: decl
+  WindowsOnly: true
+Rulesets:
+  # Ruleset for EOS Online Subsystem plugin.
+- Name: eos-online-subsystem
+  Severity: Error
+  Rules:
+  - using-namespace-in-namespace
+  - field-not-initialized
+```
