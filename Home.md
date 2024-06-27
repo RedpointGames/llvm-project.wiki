@@ -4,7 +4,7 @@ This version of Clang also understands the Unreal Engine `UCLASS` etc. specifier
 
 ## Download and Install
 
-You can download the latest version of [LLVM/Clang for Unreal Engine from GitHub Actions](https://github.com/RedpointGames/llvm-project/actions/workflows/redpoint.yml?query=is%3Asuccess). The latest successfully built version is shown at the top of that page; click through to it and you can download the version of your platform from the "Artifacts" section.
+You can **[download the latest version of LLVM/Clang for Unreal Engine](https://github.com/RedpointGames/llvm-project/actions/workflows/redpoint.yml?query=is%3Asuccess)** from GitHub Actions. The latest successfully built version is shown at the top of that page; click through to it and you can download the version of your platform from the "Artifacts" section.
 
 The MSI artifact provides a ZIP file with an `.msi` installer. This will install LLVM/Clang in the correct location for UnrealBuildTool to find it.
 
