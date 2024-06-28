@@ -1,12 +1,12 @@
 This fork of LLVM/Clang allows you to define static analysis rules in `.clang-rules` files and have them automatically run during compilation. You do not need to update any other tooling, and it can be used as a drop-in replacement for normal Clang in Unreal Engine builds.
 
-This version of Clang also understands the Unreal Engine `UCLASS` etc. specifiers so you can match against them. See the previous [clang-tidy for Unreal Engine documentation](https://docs.redpoint.games/clang-tidy-for-unreal-engine/docs/extended_ast_matchers), which covers the available matchers (the additional matchers were ported from that product to this open source fork).
+This version of Clang also understands the Unreal Engine `UCLASS` etc. specifiers so you can match against them. See the [AST Matcher Reference](https://github.com/RedpointGames/llvm-project/wiki/Matcher-Reference) page which provides a list of available matchers you can use.
 
 ## Download and Install
 
-You can **[download the latest version of LLVM/Clang for Unreal Engine](https://github.com/RedpointGames/llvm-project/actions/workflows/redpoint.yml?query=is%3Asuccess)** from GitHub Actions. The latest successfully built version is shown at the top of that page; click through to it and you can download the version of your platform from the "Artifacts" section.
+You can **[download the latest version of Clang for Unreal Engine](https://github.com/RedpointGames/llvm-project/actions/workflows/redpoint.yml?query=is%3Asuccess)** from GitHub Actions. The latest successfully built version is shown at the top of that page; click through to it and you can download the version of your platform from the "Artifacts" section.
 
-The MSI artifact provides a ZIP file with an `.msi` installer. This will install LLVM/Clang in the correct location for UnrealBuildTool to find it.
+The `llvm-*` artifacts include Clang, and these are what you want to download. The MSI artifact provides a ZIP file with an `.msi` installer. This will install LLVM/Clang in the correct location for UnrealBuildTool to find it.
 
 To use Clang instead of MSVC in the Unreal build system, open `%appdata%\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml` (create it if it does not exist), and set the `WindowsPlatform/Compiler` setting like so:
 
