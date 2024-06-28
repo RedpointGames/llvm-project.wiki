@@ -6,7 +6,9 @@ This version of Clang also understands the Unreal Engine `UCLASS` etc. specifier
 
 You can **[download the latest version of Clang for Unreal Engine](https://github.com/RedpointGames/llvm-project/actions/workflows/redpoint.yml?query=is%3Asuccess)** from GitHub Actions. The latest successfully built version is shown at the top of that page; click through to it and you can download the version of your platform from the "Artifacts" section.
 
-The `llvm-*` artifacts include Clang, and these are what you want to download. The MSI artifact provides a ZIP file with an `.msi` installer. This will install LLVM/Clang in the correct location for UnrealBuildTool to find it.
+**IMPORTANT:** Do not try to use `llvm-win64-msi-18.x` yet. The MSI installer doesn't seem to be installing LLVM into the right place. Please use the normal ZIP file distribution as instructed below.
+
+Download the `llvm-win64-18.x` artifact, which will give you a ZIP file. Extract this ZIP file to `C:\Program Files\LLVM` such that `C:\Program Files\LLVM\bin\clang.exe` exists.
 
 To use Clang instead of MSVC in the Unreal build system, open `%appdata%\Unreal Engine\UnrealBuildTool\BuildConfiguration.xml` (create it if it does not exist), and set the `WindowsPlatform/Compiler` setting like so:
 
