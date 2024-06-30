@@ -128,6 +128,11 @@ Rules:
   # Windows. This can be used for rules which match on Windows-specific AST
   # nodes (such as '__declspec(dllexport)').
   WindowsOnly: true
+  # If true, the AST of bound nodes in the AST matcher expression will be
+  # dumped to the compiler console output when this rule matches. This can be
+  # used to create and diagnose matcher expressions. You should never leave
+  # this option turned on in configuration files committed to source control.
+  Debug: false
 - # Define another rule.
   Name: my-other-rule
   # ...
