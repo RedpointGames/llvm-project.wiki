@@ -15,7 +15,7 @@ For each source or header file in your compilation, `.clang-rules` files are loa
 
 ## Multiple configurations in .clang-rules
 
-Each `.clang-rules` file can have multiple configurations (YAML documents) inside it, like so:
+Each `.clang-rules` file can have multiple configurations (YAML documents) inside it, where each document is separated by `---`, like so:
 
 ```yaml
 Namespace: namespace-1
@@ -25,13 +25,17 @@ Rulesets:
 Rules:
 - # ...
 - # ...
+
 ---
+
 Namespace: namespace-2
 Rulesets:
 - # ...
 Rules:
 - # ...
+
 ---
+
 Namespace: namespace-3
 Rulesets:
 - # ...
