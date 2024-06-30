@@ -3,6 +3,7 @@ The following ruleset and rules are provided for you to copy into your own proje
 ```yaml
 # Append this after your own namespace/rules/rulesets, including the '---' separator.
 ---
+---
 Namespace: unreal.redpoint.games
 Rulesets:
 - Name: unreal-engine
@@ -20,7 +21,7 @@ Rulesets:
   - incorrect-interface-invocation
   - ustruct-field-not-initialized-in-class
 Rules:
-  # Detects usages of array functions where the item parameter is a reference
+- # Detects usages of array functions where the item parameter is a reference
   # back into the array, and where the reference originates from a for-range
   # loop.
   #
@@ -42,7 +43,7 @@ Rules:
   # {
   #     Arr.Remove(Val);
   # }
-- Name: broken-array-call
+  Name: broken-array-call
   Matcher: |
     cxxMemberCallExpr(
       on(
@@ -81,7 +82,7 @@ Rules:
   Callsite: bad_callsite
   Hints:
     array_for_range: "make this a copy instead of a ref (i.e. not const&), or switch to an index-based for loop"
-  # Detects when you capture a reference as a user parameter to a delegate. This is almost always incorrect, as the delegate will capture the reference, not the value. When the referenced memory goes out of scope, the delegate can be invoked with arguments that point to an invalid memory space.
+- # Detects when you capture a reference as a user parameter to a delegate. This is almost always incorrect, as the delegate will capture the reference, not the value. When the referenced memory goes out of scope, the delegate can be invoked with arguments that point to an invalid memory space.
   #
   # For example:
   #
@@ -96,7 +97,7 @@ Rules:
   # }
   #
   # You should always pass user parameters by value.
-- Name: bad-reference-capture-in-delegate
+  Name: bad-reference-capture-in-delegate
   Matcher: |
     declRefExpr(to(functionDecl(hasName("(Create|Bind)(Lambda|Raw|SP|Static|ThreadSafeSP|UFunction|UObject|WeakLambda)"), isTemplateInstantiation(), hasAnyTemplateArgument(refersToPack(refersToType(lValueReferenceType().bind("captured_reference"))))))).bind("bad_callsite")
   ErrorMessage: |
@@ -104,8 +105,8 @@ Rules:
   Callsite: bad_callsite
   Hints:
     captured_reference: "this is the reference that is incorrectly captured. change the function declaration so this is passed by value instead."
-  # Detects when you forget to call Super::BeginDestroy(); in an overridden BeginDestroy function.
-- Name: missing-super-call-begindestroy
+- # Detects when you forget to call Super::BeginDestroy(); in an overridden BeginDestroy function.
+  Name: missing-super-call-begindestroy
   Matcher: |
     cxxMethodDecl(
       isOverride(),
@@ -123,8 +124,8 @@ Rules:
   ErrorMessage: |
     missing call to Super::BeginDestroy(). make sure you call Super::BeginDestroy() in your overridden implementation.
   Callsite: bad_impl
-  # Detects when you use IOnlineSubsystem::Get(). You should always use Online::GetSubsystem() instead.
-- Name: ionlinesubsystem-get
+- # Detects when you use IOnlineSubsystem::Get(). You should always use Online::GetSubsystem() instead.
+  Name: ionlinesubsystem-get
   Matcher: |
     callExpr(
       callee(
@@ -141,12 +142,12 @@ Rules:
   ErrorMessage: |
     use Online::GetSubsystem(this->GetWorld()) instead of IOnlineSubsystem::Get(), as IOnlineSubsystem::Get() can't be safely used in the editor.
   Callsite: bad_callsite
-  # Detects when you try to store an IOnlineSubsystemPtr or IOnline*Ptr as a field in a class or struct.
+- # Detects when you try to store an IOnlineSubsystemPtr or IOnline*Ptr as a field in a class or struct.
   #
   # You can not safely store these values, as they will prevent the online subsystem from releasing it's resources, which it may do when the editor is open and play-in-editor is started or stopped.
   #
   # You should use weak pointers e.g. TWeakPtr<IOnlineIdentity, ESPMode::ThreadSafe> instead.
-- Name: unsafe-storage-of-oss-pointer
+  Name: unsafe-storage-of-oss-pointer
   Matcher: |
     fieldDecl(
       hasType(
@@ -174,8 +175,8 @@ Rules:
   ErrorMessage: |
     storing shared pointers of this type at the struct or class level is unsafe, as it will prevent the online subsystem from safely releasing it's resources. use a TWeakPtr<> instead.
   Callsite: bad_field
-  # Detects when you forget to add UPROPERTY() to fields in a UCLASS(), where those fields point to other garbage collected objects.
-- Name: missing-uproperty
+- # Detects when you forget to add UPROPERTY() to fields in a UCLASS(), where those fields point to other garbage collected objects.
+  Name: missing-uproperty
   Matcher: |
     fieldDecl(
       unless(
@@ -203,8 +204,8 @@ Rules:
   ErrorMessage: |
     missing UPROPERTY() declaration on this field, which is required for all UObject pointers
   Callsite: bad_field
-  # Detects when you forget to call Super::GetLifetimeReplicatedProps(); in an overridden GetLifetimeReplicatedProps function.
-- Name: missing-super-call-lifetimeprops
+- # Detects when you forget to call Super::GetLifetimeReplicatedProps(); in an overridden GetLifetimeReplicatedProps function.
+  Name: missing-super-call-lifetimeprops
   Matcher: |
     cxxMethodDecl(
       isOverride(),
@@ -266,8 +267,8 @@ Rules:
   ErrorMessage: |
     missing call to Super::GetLifetimeReplicatedProps(). make sure you call Super::GetLifetimeReplicatedProps() in your overridden implementation.
   Callsite: bad_impl
-  # Detects when you forget to call DOREPLIFETIME() for a replicated property.
-- Name: missing-doreplifetime-for-replicated-property
+- # Detects when you forget to call DOREPLIFETIME() for a replicated property.
+  Name: missing-doreplifetime-for-replicated-property
   Matcher: |
     cxxMethodDecl(
       hasName("GetLifetimeReplicatedProps"), 
@@ -310,8 +311,8 @@ Rules:
   Callsite: declared_property
   Hints:
     configuration_site: "this implementation needs to call DOREPLIFETIME() or an similar macro to configure this property for replication"
-  # Detects when you call an IInterface method directly with I->Test(); instead of using IInterface::Execute_Test(I);
-- Name: incorrect-interface-invocation
+- # Detects when you call an IInterface method directly with I->Test(); instead of using IInterface::Execute_Test(I);
+  Name: incorrect-interface-invocation
   Matcher: |
     cxxMemberCallExpr(
       thisPointerType(
@@ -334,8 +335,8 @@ Rules:
   ErrorMessage: |
     incorrect call to UInterface member method. you must call methods via IInterface::Execute_Func(Val, Arg1, Arg2, ...) instead of Val->Func(Arg1, Arg2, ...).
   Callsite: bad_callsite
-  # Detects when a USTRUCT property does not have an in-class initializer. This causes a runtime warning as of Unreal Engine 5 and is marked to cause a runtime error in future, so this check catches the issue at compile time.
-- Name: ustruct-field-not-initialized-in-class
+- # Detects when a USTRUCT property does not have an in-class initializer. This causes a runtime warning as of Unreal Engine 5 and is marked to cause a runtime error in future, so this check catches the issue at compile time.
+  Name: ustruct-field-not-initialized-in-class
   Matcher: |
     fieldDecl(
       hasType(qualType(isPODType())),
