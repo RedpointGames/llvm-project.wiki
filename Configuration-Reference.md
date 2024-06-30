@@ -130,8 +130,10 @@ Rules:
   WindowsOnly: true
   # If true, the AST of bound nodes in the AST matcher expression will be
   # dumped to the compiler console output when this rule matches. This can be
-  # used to create and diagnose matcher expressions. You should never leave
-  # this option turned on in configuration files committed to source control.
+  # used to create and diagnose matcher expressions. The AST of bound nodes
+  # will be dumped to compiler console output even if this rule is silenced,
+  # so you should never leave this option turned on in configuration files 
+  # committed to source control.
   Debug: false
 - # Define another rule.
   Name: my-other-rule
