@@ -3,7 +3,6 @@ The following ruleset and rules are provided for you to copy into your own proje
 ```yaml
 # Append this after your own namespace/rules/rulesets, including the '---' separator.
 ---
----
 Namespace: unreal.redpoint.games
 Rulesets:
 - Name: unreal-engine
