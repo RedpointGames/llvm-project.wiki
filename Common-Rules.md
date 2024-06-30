@@ -1,28 +1,24 @@
 The following ruleset and rules are provided for you to copy into your own project. These rules detect common issues when writing Unreal Engine C++ code.
 
 ```yaml
-Namespace: # ... replace with your own namespace
+# Append this after your own namespace/rules/rulesets, including the '---' separator.
+---
+Namespace: unreal.redpoint.games
 Rulesets:
-- Name: unreal
-  Severity: Warning
+- Name: unreal-engine
+  Severity: Error
   Rules:
-  - unreal-ionlinesubsystem-get
-  - unreal-unsafe-storage-of-oss-pointer
-  - Name: unreal-broken-array-call
-    Severity: Error
-  - Name: unreal-bad-reference-capture-in-delegate
-    Severity: Error
-  - Name: unreal-missing-uproperty
-    Severity: Error
-  - Name: unreal-missing-super-call-lifetimeprops
-    Severity: Error
-  - Name: unreal-missing-doreplifetime-for-replicated-property
-    Severity: Error
-  - Name: unreal-incorrect-interface-invocation
-    Severity: Error
-  - Name: unreal-ustruct-field-not-initialized-in-class
-    Severity: Error
-Rules:
+  - Name: ionlinesubsystem-get
+    Severity: Warning
+  - Name: unsafe-storage-of-oss-pointer
+    Severity: Warning
+  - broken-array-call
+  - bad-reference-capture-in-delegate
+  - missing-uproperty
+  - missing-super-call-lifetimeprops
+  - missing-doreplifetime-for-replicated-property
+  - incorrect-interface-invocation
+  - ustruct-field-not-initialized-in-class
   # Detects usages of array functions where the item parameter is a reference
   # back into the array, and where the reference originates from a for-range
   # loop.
@@ -45,7 +41,7 @@ Rules:
   # {
   #     Arr.Remove(Val);
   # }
-- Name: unreal-broken-array-call
+- Name: broken-array-call
   Matcher: |
     cxxMemberCallExpr(
       on(
@@ -99,7 +95,7 @@ Rules:
   # }
   #
   # You should always pass user parameters by value.
-- Name: unreal-bad-reference-capture-in-delegate
+- Name: bad-reference-capture-in-delegate
   Matcher: |
     declRefExpr(to(functionDecl(hasName("(Create|Bind)(Lambda|Raw|SP|Static|ThreadSafeSP|UFunction|UObject|WeakLambda)"), isTemplateInstantiation(), hasAnyTemplateArgument(refersToPack(refersToType(lValueReferenceType().bind("captured_reference"))))))).bind("bad_callsite")
   ErrorMessage: |
@@ -108,7 +104,7 @@ Rules:
   Hints:
     captured_reference: "this is the reference that is incorrectly captured. change the function declaration so this is passed by value instead."
   # Detects when you forget to call Super::BeginDestroy(); in an overridden BeginDestroy function.
-- Name: unreal-missing-super-call-begindestroy
+- Name: missing-super-call-begindestroy
   Matcher: |
     cxxMethodDecl(
       isOverride(),
@@ -127,7 +123,7 @@ Rules:
     missing call to Super::BeginDestroy(). make sure you call Super::BeginDestroy() in your overridden implementation.
   Callsite: bad_impl
   # Detects when you use IOnlineSubsystem::Get(). You should always use Online::GetSubsystem() instead.
-- Name: unreal-ionlinesubsystem-get
+- Name: ionlinesubsystem-get
   Matcher: |
     callExpr(
       callee(
@@ -149,7 +145,7 @@ Rules:
   # You can not safely store these values, as they will prevent the online subsystem from releasing it's resources, which it may do when the editor is open and play-in-editor is started or stopped.
   #
   # You should use weak pointers e.g. TWeakPtr<IOnlineIdentity, ESPMode::ThreadSafe> instead.
-- Name: unreal-unsafe-storage-of-oss-pointer
+- Name: unsafe-storage-of-oss-pointer
   Matcher: |
     fieldDecl(
       hasType(
@@ -178,7 +174,7 @@ Rules:
     storing shared pointers of this type at the struct or class level is unsafe, as it will prevent the online subsystem from safely releasing it's resources. use a TWeakPtr<> instead.
   Callsite: bad_field
   # Detects when you forget to add UPROPERTY() to fields in a UCLASS(), where those fields point to other garbage collected objects.
-- Name: unreal-missing-uproperty
+- Name: missing-uproperty
   Matcher: |
     fieldDecl(
       unless(
@@ -207,7 +203,7 @@ Rules:
     missing UPROPERTY() declaration on this field, which is required for all UObject pointers
   Callsite: bad_field
   # Detects when you forget to call Super::GetLifetimeReplicatedProps(); in an overridden GetLifetimeReplicatedProps function.
-- Name: unreal-missing-super-call-lifetimeprops
+- Name: missing-super-call-lifetimeprops
   Matcher: |
     cxxMethodDecl(
       isOverride(),
@@ -270,7 +266,7 @@ Rules:
     missing call to Super::GetLifetimeReplicatedProps(). make sure you call Super::GetLifetimeReplicatedProps() in your overridden implementation.
   Callsite: bad_impl
   # Detects when you forget to call DOREPLIFETIME() for a replicated property.
-- Name: unreal-missing-doreplifetime-for-replicated-property
+- Name: missing-doreplifetime-for-replicated-property
   Matcher: |
     cxxMethodDecl(
       hasName("GetLifetimeReplicatedProps"), 
@@ -314,7 +310,7 @@ Rules:
   Hints:
     configuration_site: "this implementation needs to call DOREPLIFETIME() or an similar macro to configure this property for replication"
   # Detects when you call an IInterface method directly with I->Test(); instead of using IInterface::Execute_Test(I);
-- Name: unreal-incorrect-interface-invocation
+- Name: incorrect-interface-invocation
   Matcher: |
     cxxMemberCallExpr(
       thisPointerType(
@@ -338,7 +334,7 @@ Rules:
     incorrect call to UInterface member method. you must call methods via IInterface::Execute_Func(Val, Arg1, Arg2, ...) instead of Val->Func(Arg1, Arg2, ...).
   Callsite: bad_callsite
   # Detects when a USTRUCT property does not have an in-class initializer. This causes a runtime warning as of Unreal Engine 5 and is marked to cause a runtime error in future, so this check catches the issue at compile time.
-- Name: unreal-ustruct-field-not-initialized-in-class
+- Name: ustruct-field-not-initialized-in-class
   Matcher: |
     fieldDecl(
       hasType(qualType(isPODType())),
