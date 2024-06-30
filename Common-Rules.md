@@ -19,6 +19,7 @@ Rulesets:
   - missing-doreplifetime-for-replicated-property
   - incorrect-interface-invocation
   - ustruct-field-not-initialized-in-class
+Rules:
   # Detects usages of array functions where the item parameter is a reference
   # back into the array, and where the reference originates from a for-range
   # loop.
