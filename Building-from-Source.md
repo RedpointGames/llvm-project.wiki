@@ -1,8 +1,10 @@
+If you want to modify this fork (perhaps to add your own AST matchers or contribute back changes), this document describes how to build it from source on Windows.
+
 ## Prerequisites
 
 To build this fork from source, you'll need:
 
-- CMake, installed underneath Program Files.
+- CMake, installed underneath "C:\Program Files".
 - Visual Studio / C++ toolchain.
 
 ## Building
