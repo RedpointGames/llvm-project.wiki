@@ -1,5 +1,45 @@
 The following ruleset and rules are provided for you to copy into your own project. These rules detect common issues when writing Unreal Engine C++ code.
 
+## General C++ Rules
+
+```yaml
+# Append this after your own namespace/rules/rulesets, including the '---' separator.
+---
+Namespace: llvm.redpoint.games
+Rulesets:
+- Name: clang-tidy
+  Severity: Error
+  Rules:
+  - performance-unnecessary-value-param
+Rules:
+- # Find function parameters that could be 'const &'.
+  # @note: We exclude functions starting with 'On' because we assume they might
+  # have delegate captures that must not be passed by reference.
+  Name: performance-unnecessary-value-param
+  Matcher: |
+    functionDecl(
+      hasBody(stmt()), 
+      isDefinition(), 
+      unless(isImplicit()),
+      unless(matchesName("::On.*")),
+      unless(cxxMethodDecl(anyOf(isOverride(), isFinal()))),
+      has(typeLoc(forEach(
+        parmVarDecl(
+          hasType(qualType(
+            hasCanonicalType(isExpensiveToCopy()),
+            unless(hasCanonicalType(referenceType())))),
+          decl().bind("param")
+        )
+      ))),
+      unless(isInstantiated()), decl().bind("functionDecl")
+    )
+  ErrorMessage: |
+    parameter should be made 'const &' to avoid unnecessary copy
+  Callsite: param
+```
+
+## Unreal Engine Rules
+
 ```yaml
 # Append this after your own namespace/rules/rulesets, including the '---' separator.
 ---
