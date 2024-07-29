@@ -13,3 +13,11 @@ Not only does this mean that we weren't licensing it at at a scale to dedicate r
 In order to add additional commands to the Unreal Engine action graph, the "clang-tidy for Unreal Engine" project would patch UnrealBuildTool. Whenever Epic made changes to UnrealBuildTool, the patches were liable to break. This meant that we had to maintain not only our changes to clang-tidy, but also update our patching code for each new engine version.
 
 In contrast, this fork of Clang/LLVM executes and appears like the normal version of Clang to UnrealBuildTool. No patches or changes need to be made to any of the Unreal Engine build infrastructure for it to work, which makes it work with any engine version, and we don't have to worry about changes that Epic Games makes.
+
+## Modifying Clang/LLVM to do custom static analysis directly
+
+With these issues in mind, the only solution to this problem was to integrate the static analysis directly into the Clang compiler itself. 
+
+Rather than a separate action graph step, you configure your project to build with Clang, and this fork runs the static analysis in between Clang parsing the C++ code and performing LLVM codegen. It gets to re-use the AST that Clang already needs to parse for compilation, it is able to run the static analysis rules in parallel, and it runs them only for the files you want. This makes it much much faster than clang-tidy ([Performance](https://github.com/RedpointGames/llvm-project/wiki/Performance) goes into more detail on this).
+
+As an additional benefit, although this fork of Clang/LLVM is modified to understand the Unreal Engine `UCLASS`/etc specifiers, it can also be used with general C++ projects. You don't need to be working on Unreal Engine code to get the benefit of this fork - any C++ project can leverage `.clang-rules` files for custom static analysis.
