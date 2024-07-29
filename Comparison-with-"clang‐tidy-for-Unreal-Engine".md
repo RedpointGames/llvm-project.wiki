@@ -1,6 +1,6 @@
 Previously we offered a product called "clang-tidy for Unreal Engine" as a commercial subscription, which hooked into the Unreal Engine build process and ran a modified version of [clang-tidy](https://clang.llvm.org/extra/clang-tidy/) for each C++ file in your project.
 
-[**This project fully replaces clang-tidy for Unreal Engine.**](https://github.com/RedpointGames/llvm-project/wiki#download-and-install) If you're still using that product under a free or custom license, we recommend switching to this fork of Clang instead. It's [much faster](https://github.com/RedpointGames/llvm-project/wiki/Performance) than clang-tidy for Unreal Engine, and is actively maintained.
+[**This project fully replaces clang-tidy for Unreal Engine**](https://github.com/RedpointGames/llvm-project/wiki#download-and-install). If you're still using that product under a free or custom license, we recommend switching to this fork of Clang instead. It's [much faster](https://github.com/RedpointGames/llvm-project/wiki/Performance) than clang-tidy for Unreal Engine, and is actively maintained.
 
 ## "clang-tidy for Unreal Engine" was slow
 
