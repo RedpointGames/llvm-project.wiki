@@ -53,6 +53,10 @@ Each configuration defines a namespace, zero or more rulesets and zero or more r
 # so that you can reference rules and rulesets across different documents without
 # risk of name collision.
 Namespace: unique-namespace
+# Turn the experimental include-what-you-use analysis on or off. Omitting this setting
+# inherits the setting from the parent .clang-rules file, or defaults to off if there
+# isn't one.
+IWYUAnalysis: true
 # The list of rulesets that are defined in this namespace.
 Rulesets:
 - # The name of this ruleset being defined. For .clang-rules configurations in 
