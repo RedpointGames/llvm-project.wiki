@@ -59,6 +59,9 @@ Rulesets:
   - missing-doreplifetime-for-replicated-property
   - incorrect-interface-invocation
   - ustruct-field-not-initialized-in-class
+    # Enable these rules if you're building plugins for the Marketplace:
+  - ufunction-must-have-category
+  - uproperty-must-have-category
 Rules:
 - # Detects usages of array functions where the item parameter is a reference
   # back into the array, and where the reference originates from a for-range
@@ -386,4 +389,40 @@ Rules:
   ErrorMessage: |
     missing default initializer for POD-typed field declaration in USTRUCT (expected a zeroing initializer like 'int A = 0;' or 'bool B = false;')
   Callsite: bad_field
+- # Detects when a UFUNCTION is missing the 'Category' specifier, which is required for plugins that are submitting to the Marketplace/Fab.
+  Name: ufunction-must-have-category
+  Matcher: |
+    namedDecl(
+      isUFunction(),
+      anyOf(
+        hasUSpecifier("BlueprintCallable"), 
+        hasUSpecifier("BlueprintPure")),
+      unless(anyOf(
+        hasUMetadata("Category"),
+        hasUSpecifier("Category"))),
+      unless(hasUSpecifier("BlueprintSetter")),
+      unless(hasUSpecifier("BlueprintGetter")),
+      unless(hasUSpecifier("BlueprintInternalUseOnly")),
+      unless(hasUSpecifier("DeprecatedFunction"))
+    ).bind("decl")
+  ErrorMessage: |
+    UFUNCTION is missing 'Category' specifier
+  Callsite: decl
+- # Detects when a UPROPERTY is missing the 'Category' specifier, which is required for plugins that are submitting to the Marketplace/Fab.
+  Name: uproperty-must-have-category
+  Matcher: |
+    namedDecl(
+      isUProperty(),
+      anyOf(
+        hasUSpecifier("BlueprintVisible"), 
+        hasUSpecifier("EditAnywhere"),
+        hasUSpecifier("EditDefaultsOnly"), 
+        hasUSpecifier("EditInstanceOnly")),
+      unless(anyOf(
+        hasUMetadata("Category"),
+        hasUSpecifier("Category")))
+    ).bind("decl")
+  ErrorMessage: |
+    UPROPERTY is missing 'Category' specifier
+  Callsite: decl
 ```
