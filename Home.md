@@ -29,18 +29,118 @@ An example `.clang-rules` file that we use internally for EOS Online Subsystem l
 
 ```yaml
 Namespace: redpoint.games
+Rulesets:
+  Name: eos-online-subsystem
+  Severity: Error
+  Rules:
+  - using-namespace-in-non-file-namespace
+  - using-in-file-namespace
+  - incorrectly-nested-namespace
+  - field-not-initialized
+  - performance-unnecessary-value-param
+  - make-shared-with-events
+  - use-designated-init
 Rules:
-  # Disallow 'using namespace' outside of functions.
-- Name: using-namespace-in-namespace
+- # Find function parameters that could be 'const &'.
+  # @note: We exclude functions starting with 'On' because we assume they might
+  # have delegate captures that must not be passed by reference.
+  Name: performance-unnecessary-value-param
   Matcher: |
-    namespaceDecl(has(usingDirectiveDecl().bind("using_decl")))
+    functionDecl(
+      hasBody(stmt()), 
+      isDefinition(), 
+      unless(isImplicit()),
+      unless(matchesName("::On.*")),
+      unless(cxxMethodDecl(anyOf(isOverride(), isFinal()))),
+      has(typeLoc(forEach(
+        parmVarDecl(
+          hasType(qualType(
+            hasCanonicalType(isExpensiveToCopy()),
+            unless(hasCanonicalType(referenceType())))),
+          decl().bind("param")
+        )
+      ))),
+      unless(isInstantiated()), decl().bind("functionDecl")
+    )
   ErrorMessage: |
-    'using namespace' outside of functions pollutes unqualified symbol name resolution
+    parameter should be made 'const &' to avoid unnecessary copy
+  Callsite: param
+- # Find initializers that are undesignated (requires C++20)
+  Name: use-designated-init
+  Matcher: |
+    initListExpr(
+      hasType(
+        cxxRecordDecl(
+          isAggregate(),
+          anyOf(
+            hasName("::Redpoint::EOS::API::Lobby::FJoinLobby::Options"),
+            hasName("::Redpoint::EOS::API::Lobby::FJoinLobbyById::Options"),
+            hasName("::Redpoint::EOS::API::Lobby::FCreateLobby::Options")
+          ),
+          unless(hasAnyBase(hasType(cxxRecordDecl(has(fieldDecl())))))
+        ).bind("type")
+      ),
+      unless(isFullyDesignated())
+    ).bind("init")
+  ErrorMessage: |
+    initializer list should be fully designated
+  Callsite: init
+- # Find MakeShared<T> where T inherits from IHasEventRegistration
+  Name: make-shared-with-events
+  Matcher: |
+    callExpr(
+      callee(
+        functionDecl(
+          hasName("MakeShared"),
+          hasTemplateArgument(0, refersToType(recordType(
+            hasDeclaration(cxxRecordDecl(isDerivedFrom("IHasEventRegistration")))
+          )))
+        )
+      )
+    ).bind("call")
+  ErrorMessage: |
+    must use MakeSharedWithEvents instead of MakeShared for this type
+  Callsite: call
+- # Disallow 'using namespace' outside of non-file namespaces.
+  Name: using-namespace-in-non-file-namespace
+  Matcher: |
+    namespaceDecl(
+      unless(isAnonymous()),
+      unless(hasAncestor(namespaceDecl(matchesName("::__File([0-9]+)_Redpoint")))),
+      has(usingDirectiveDecl(unless(isImplicit())).bind("using_decl"))
+    )
+  ErrorMessage: |
+    'using namespace' is only permitted inside 'REDPOINT_EOS_FILE_NS_ID()'
   Callsite: using_decl
-  # Detects if a field in a class or struct is not initialized in the 
+- # 'Redpoint' namespace underneath 'EOS', which usually means that the exporting
+  # namespace block is underneath the file-isolated namespace
+  Name: incorrectly-nested-namespace
+  Matcher: |
+    namespaceDecl(
+      hasName("Redpoint"), 
+      hasAncestor(namespaceDecl(hasName("EOS")).bind("containing_decl"))
+    ).bind("export_decl")
+  ErrorMessage: |
+    detected export namespace underneath file-isolated namespace
+  Callsite: export_decl
+  Hints:
+    containing_decl: containing namespace found here
+- # Disallow 'using =' in file namespaces, as this usually indicates an
+  # error in the namespace export.
+  Name: using-in-file-namespace
+  Matcher: |
+    namespaceDecl(
+      unless(isAnonymous()),
+      hasAncestor(namespaceDecl(matchesName("::__File([0-9]+)_Redpoint"))),
+      has(usingDecl(unless(isImplicit())).bind("using_decl"))
+    )
+  ErrorMessage: |
+    'using <type>' is not permitted inside 'REDPOINT_EOS_FILE_NS_ID()' (was this meant to be an export namespace?)
+  Callsite: using_decl
+- # Detects if a field in a class or struct is not initialized in the 
   # constructor's initialization list when at least one member is initialized
   # via the initializer list.
-- Name: field-not-initialized
+  Name: field-not-initialized
   Matcher: |
     cxxConstructorDecl(
       unless(isImplicit()),
@@ -58,20 +158,4 @@ Rules:
   Callsite: bad_constructor
   Hints:
     declared_field: this field must be initialized
-  # Detects when a type must be exported. This is not enabled globally, but rather is enabled
-  # via additional .clang-rules files inside 'Public' folders.
-- Name: type-must-be-exported
-  Matcher: |
-    cxxRecordDecl(isMissingDllImportOrExport()).bind('decl')
-  ErrorMessage: |
-    expected '..._API' to mark this type as exported
-  Callsite: decl
-  WindowsOnly: true
-Rulesets:
-  # Ruleset for EOS Online Subsystem plugin.
-- Name: eos-online-subsystem
-  Severity: Error
-  Rules:
-  - using-namespace-in-namespace
-  - field-not-initialized
 ```
